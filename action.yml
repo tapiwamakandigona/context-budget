@@ -1,0 +1,36 @@
+name: "Context Budget Check"
+description: "Lint AI coding-agent instruction files (CLAUDE.md, AGENTS.md, .cursorrules, SKILL.md) for token bloat in CI."
+author: "Tapiwa Makandigona"
+branding:
+  icon: "shield"
+  color: "purple"
+
+inputs:
+  path:
+    description: "Repository directory to scan"
+    required: false
+    default: "."
+  max-total:
+    description: "Maximum total estimated tokens across all matched files"
+    required: false
+    default: "4000"
+  max-file:
+    description: "Maximum estimated tokens for any single instruction file"
+    required: false
+    default: "2000"
+  warn-pct:
+    description: "Warning threshold percentage of per-file limit"
+    required: false
+    default: "80"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run context-budget
+      shell: bash
+      run: |
+        python3 "${{ github.action_path }}/context_budget.py" "${{ inputs.path }}" \
+          --max-total "${{ inputs.max-total }}" \
+          --max-file "${{ inputs.max-file }}" \
+          --warn-pct "${{ inputs.warn-pct }}" \
+          --github-summary
